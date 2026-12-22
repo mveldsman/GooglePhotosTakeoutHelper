@@ -19,7 +19,13 @@ Future<DateTime?> exifExtractor(File file) async {
   // i have nvme + btrfs, but still, will leave as is
   final bytes = await file.readAsBytes();
   // this returns empty {} if file doesn't have exif so don't worry
-  final tags = await readExifFromBytes(bytes);
+  final Map<String, IfdTag> tags;
+  try {
+    tags = await readExifFromBytes(bytes);
+  } catch (_) {
+    // corrupted exif throws all kinds of errors - don't let one photo stop all
+    return null;
+  }
   String? datetime;
   // try if any of these exists
   // 'Image DateTime' is last because photo editors overwrite it

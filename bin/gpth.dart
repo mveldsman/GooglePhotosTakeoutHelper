@@ -333,7 +333,6 @@ void main(List<String> arguments) async {
       if (date != null) {
         media[i].dateTaken = date;
         media[i].dateTakenAccuracy = q;
-        barExtract.increment();
         break;
       }
       // increase this every time - indicate the extraction gets more shitty
@@ -342,6 +341,7 @@ void main(List<String> arguments) async {
     if (media[i].dateTaken == null) {
       print("\nCan't get date on ${media[i].firstFile.path}");
     }
+    barExtract.increment();
   }
   print('');
 

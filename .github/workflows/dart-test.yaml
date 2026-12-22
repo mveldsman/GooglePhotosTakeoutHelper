@@ -27,7 +27,7 @@ jobs:
           sdk: 3.1.1
       - run: dart pub get
       # gpth_test.dart expects unix symlinks
-      - run: dart test test/takeout_format_test.dart
+      - run: dart test test/takeout_format_test.dart test/full_run_test.dart
   formatting-and-analysis:
     runs-on: ubuntu-latest
     steps:

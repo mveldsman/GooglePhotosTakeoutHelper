@@ -2,7 +2,8 @@
 
 - find jsons in current Takeouts (`photo.jpg.supplemental-metadata.json` and its shortened versions)
 - find dates of live/motion photo videos from json of their photo
-- recognize German and Spanish year folders, and ones with non-breaking space
+- one photo with corrupted exif doesn't stop the whole run
+- recognize German, Spanish, Portuguese, Italian, Dutch and Hebrew year folders, and ones with non-breaking space
 - prefer exif date of taking the photo over date of editing it
 - don't treat different files over 64MB with same size as duplicates
 - when removing duplicates, really keep the one with the shortest name (it's the one that has a json)

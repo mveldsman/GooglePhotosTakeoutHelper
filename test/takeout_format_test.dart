@@ -64,6 +64,10 @@ void main() {
       'Photos from\u00A02024',
       'Fotos von 2024',
       'Fotos del 2024',
+      'Fotos de 2024',
+      'Foto da 2024',
+      'Foto_s van 2024',
+      'תמונות משנת 2024',
     ]) {
       expect(isYearFolder(Directory(name)), true, reason: name);
     }

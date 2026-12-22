@@ -5,6 +5,10 @@
 [![commit activity](https://img.shields.io/github/commit-activity/y/TheLastGimbus/GooglePhotosTakeoutHelper)](https://github.com/TheLastGimbus/GooglePhotosTakeoutHelper/graphs/contributors)
 
 # Google Photos Takeout Helper 📸🆘
+
+> This is a fork of [TheLastGimbus/GooglePhotosTakeoutHelper](https://github.com/TheLastGimbus/GooglePhotosTakeoutHelper) that works with current Google Takeouts.
+> See [CHANGELOG](CHANGELOG.md) for what is different.
+
 ## What is this for 🧐
 If you ever want to move from Google Photos to other platform/solution, your fastest choice to export all photos is [Google Takeout 🥡](https://takeout.google.com/)
 
