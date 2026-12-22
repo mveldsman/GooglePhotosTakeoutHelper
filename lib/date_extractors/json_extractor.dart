@@ -49,13 +49,61 @@ Future<File?> _jsonForFile(File file, {required bool tryhard}) async {
       _removeDigit, // most files with '(digit)' have jsons, so it's last
     ]
   ]) {
-    final jsonFile = File(p.join(dir.path, '${method(name)}.json'));
-    if (await jsonFile.exists()) return jsonFile;
+    for (final jsonName in _jsonNames(method(name))) {
+      final jsonFile = File(p.join(dir.path, jsonName));
+      if (await jsonFile.exists()) return jsonFile;
+    }
+  }
+  if (tryhard) return _jsonOfLivePhoto(file);
+  return null;
+}
+
+const _jsonSuffix = '.supplemental-metadata';
+
+// Google keeps whole json name within 51 characters
+const _maxNameLength = 51 - '.json'.length;
+
+/// All names that Google could give to a json of [filename]:
+/// ```
+/// image.jpg    -> image.jpg.json (old exports)
+/// image.jpg    -> image.jpg.supplemental-metadata.json (since late 2024)
+/// image(1).jpg -> image.jpg.supplemental-metadata(1).json
+/// ```
+/// Suffix is cut when the name gets too long, f.e. "long-name.jpg.supplem.json"
+Iterable<String> _jsonNames(String filename) sync* {
+  final match = RegExp(r'^(.*)(\(\d+\))(\.[^.]*)$').firstMatch(filename);
+  if (match != null) {
+    // must go first - cutting a long name could drop the "(1)" and match
+    // json of a different photo
+    final bracket = match[2]!;
+    final full = '${match[1]}${match[3]}$_jsonSuffix';
+    yield '${_cut(full, _maxNameLength - bracket.length)}$bracket.json';
+    yield '${_cut(full, _maxNameLength)}$bracket.json';
+  }
+  yield '$filename.json';
+  yield '${_cut('$filename$_jsonSuffix', _maxNameLength)}.json';
+}
+
+String _cut(String s, int length) =>
+    s.length > length ? s.substring(0, length) : s;
+
+/// Video part of a live/motion photo has no json - only the photo does:
+/// IMG_1.MP4 -> IMG_1.HEIC.json, PXL_1.MP -> PXL_1.MP.jpg.json
+Future<File?> _jsonOfLivePhoto(File file) async {
+  const videos = ['.mp4', '.mov', '.mp', '.mv'];
+  if (!videos.contains(p.extension(file.path).toLowerCase())) return null;
+  for (final name in [file.path, p.withoutExtension(file.path)]) {
+    for (final ext in ['.HEIC', '.heic', '.JPG', '.jpg', '.JPEG', '.jpeg']) {
+      for (final jsonName in _jsonNames('${p.basename(name)}$ext')) {
+        final jsonFile = File(p.join(p.dirname(file.path), jsonName));
+        if (await jsonFile.exists()) return jsonFile;
+      }
+    }
   }
   return null;
 }
 
-// if the originally file was uploaded without an extension, 
+// if the originally file was uploaded without an extension,
 // (for example, "20030616" (jpg but without ext))
 // it's json won't have the extension ("20030616.json"), but the image
 // itself (after google proccessed it) - will ("20030616.jpg" tadam)
@@ -103,9 +151,7 @@ String _removeExtraRegex(String filename) {
 
 // this resolves years of bugs and head-scratches 😆
 // f.e: https://github.com/TheLastGimbus/GooglePhotosTakeoutHelper/issues/8#issuecomment-736539592
-String _shortenName(String filename) => '$filename.json'.length > 51
-    ? filename.substring(0, 51 - '.json'.length)
-    : filename;
+String _shortenName(String filename) => _cut(filename, _maxNameLength);
 
 // thanks @casualsailo and @denouche for bringing attention!
 // https://github.com/TheLastGimbus/GooglePhotosTakeoutHelper/issues/188

@@ -56,15 +56,18 @@ int removeDuplicates(List<Media> media) {
   final Iterable<List<Media>> hashGroups = byAlbum.flattened;
   for (final group in hashGroups) {
     // sort by best date extraction, then file name length
-    // using strings to sort by two values is a sneaky trick i learned at
-    // https://stackoverflow.com/questions/55920677/how-to-sort-a-list-based-on-two-values
 
     // note: we are comparing accuracy here tho we do know that *all*
     // of them have it null - i'm leaving this just for sake
-    group.sort((a, b) =>
-        '${a.dateTakenAccuracy ?? 999}${p.basename(a.firstFile.path).length}'
-            .compareTo(
-                '${b.dateTakenAccuracy ?? 999}${p.basename(b.firstFile.path).length}'));
+    group.sort((a, b) {
+      final byAccuracy =
+          (a.dateTakenAccuracy ?? 999).compareTo(b.dateTakenAccuracy ?? 999);
+      if (byAccuracy != 0) return byAccuracy;
+      return p
+          .basename(a.firstFile.path)
+          .length
+          .compareTo(p.basename(b.firstFile.path).length);
+    });
     // get list of all except first
     for (final e in group.sublist(1)) {
       // remove them from media

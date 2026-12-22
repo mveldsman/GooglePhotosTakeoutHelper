@@ -191,16 +191,18 @@ void main(List<String> arguments) async {
   // all of this logic is to prevent user easily blowing output folder
   // by running command two times
   if (await output.exists() &&
+      // cleaning would delete the input itself
+      !p.equals(input.path, output.path) &&
       !await output
           .list()
           // allow input folder to be inside output
-          .where((e) => p.absolute(e.path) != p.absolute(args['input']))
+          .where((e) => !isSameOrWithin(e.path, input.path))
           .isEmpty) {
     if (await interactive.askForCleanOutput()) {
       await for (final file in output
           .list()
           // delete everything except input folder if there
-          .where((e) => p.absolute(e.path) != p.absolute(args['input']))) {
+          .where((e) => !isSameOrWithin(e.path, input.path))) {
         await file.delete(recursive: true);
       }
     }

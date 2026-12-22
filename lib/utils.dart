@@ -26,30 +26,34 @@ Never quit([int code = 1]) {
   exit(code);
 }
 
+/// RAWs and Pixel motion photos, unknown to the mime package
+const _moreExtensions = ['.dng', '.cr2', '.mp', '.mv'];
+
+bool _isPhotoVideo(File file) {
+  // "._photo.jpg" is macOS metadata, not a photo
+  if (p.basename(file.path).startsWith('._')) return false;
+  final mime = lookupMimeType(file.path) ?? "";
+  return mime.startsWith('image/') ||
+      mime.startsWith('video/') ||
+      // https://github.com/TheLastGimbus/GooglePhotosTakeoutHelper/issues/223
+      // https://github.com/dart-lang/mime/issues/102
+      // 🙃🙃
+      mime == 'model/vnd.mts' ||
+      _moreExtensions.contains(p.extension(file.path).toLowerCase());
+}
+
+/// Whether [path] is the same as [parent], or anywhere inside it
+bool isSameOrWithin(String parent, String path) =>
+    p.equals(parent, path) || p.isWithin(parent, path);
+
 extension X on Iterable<FileSystemEntity> {
   /// Easy extension allowing you to filter for files that are photo or video
-  Iterable<File> wherePhotoVideo() => whereType<File>().where((e) {
-        final mime = lookupMimeType(e.path) ?? "";
-        return mime.startsWith('image/') ||
-            mime.startsWith('video/') ||
-            // https://github.com/TheLastGimbus/GooglePhotosTakeoutHelper/issues/223
-            // https://github.com/dart-lang/mime/issues/102
-            // 🙃🙃
-            mime == 'model/vnd.mts';
-      });
+  Iterable<File> wherePhotoVideo() => whereType<File>().where(_isPhotoVideo);
 }
 
 extension Y on Stream<FileSystemEntity> {
   /// Easy extension allowing you to filter for files that are photo or video
-  Stream<File> wherePhotoVideo() => whereType<File>().where((e) {
-        final mime = lookupMimeType(e.path) ?? "";
-        return mime.startsWith('image/') ||
-            mime.startsWith('video/') ||
-            // https://github.com/TheLastGimbus/GooglePhotosTakeoutHelper/issues/223
-            // https://github.com/dart-lang/mime/issues/102
-            // 🙃🙃
-            mime == 'model/vnd.mts';
-      });
+  Stream<File> wherePhotoVideo() => whereType<File>().where(_isPhotoVideo);
 }
 
 extension Util on Stream {

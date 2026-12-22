@@ -29,9 +29,6 @@ File findNotExistingName(File initialFile) {
 Future<File> createShortcut(Directory location, File target) async {
   final name = '${p.basename(target.path)}${Platform.isWindows ? '.lnk' : ''}';
   final link = findNotExistingName(File(p.join(location.path, name)));
-  // this must be relative to not break when user moves whole folder around:
-  // https://github.com/TheLastGimbus/GooglePhotosTakeoutHelper/issues/232
-  final targetRelativePath = p.relative(target.path, from: link.parent.path);
   if (Platform.isWindows) {
     final res = await Process.run(
       'powershell.exe',
@@ -42,11 +39,18 @@ Future<File> createShortcut(Directory location, File target) async {
         '-NonInteractive',
         '-NoProfile',
         '-Command',
-        '\$ws = New-Object -ComObject WScript.Shell; '
-            '\$s = \$ws.CreateShortcut(\'${link.path}\'); '
-            '\$s.TargetPath = \'$targetRelativePath\'; '
-            '\$s.Save()',
+        r'$ErrorActionPreference = "Stop"; '
+            r'$ws = New-Object -ComObject WScript.Shell; '
+            r'$s = $ws.CreateShortcut($env:GPTH_LINK); '
+            r'$s.TargetPath = $env:GPTH_TARGET; '
+            r'$s.Save()',
       ],
+      // not pasted into the command, because names can contain quotes
+      environment: {
+        'GPTH_LINK': p.absolute(link.path),
+        // must be absolute - windoza resolves relative ones against C:\
+        'GPTH_TARGET': p.normalize(p.absolute(target.path)),
+      },
     );
     if (res.exitCode != 0) {
       throw 'PowerShell doesnt work :( - '
@@ -57,6 +61,9 @@ Future<File> createShortcut(Directory location, File target) async {
     }
     return File(link.path);
   } else {
+    // this must be relative to not break when user moves whole folder around:
+    // https://github.com/TheLastGimbus/GooglePhotosTakeoutHelper/issues/232
+    final targetRelativePath = p.relative(target.path, from: link.parent.path);
     return File((await Link(link.path).create(targetRelativePath)).path);
   }
 }
@@ -131,18 +138,14 @@ Stream<int> moveFiles(
       moveFile() async {
         final freeFile = findNotExistingName(
             File(p.join(folder.path, p.basename(file.value.path))));
+        if (copy) return await file.value.copy(freeFile.path);
         try {
-          return copy
-              ? await file.value.copy(freeFile.path)
-              : await file.value.rename(freeFile.path);
+          return await file.value.rename(freeFile.path);
         } on FileSystemException {
-          print(
-            "Uh-uh, it looks like you selected other output drive than\n"
-            "input one - gpth can't move files between them. But, you don't have\n"
-            "to do this! Gpth *moves* files, so this doesn't take any extra space!\n"
-            "Please run again and select different output location <3",
-          );
-          quit(1);
+          // rename doesn't work between drives
+          final copied = await file.value.copy(freeFile.path);
+          await file.value.delete();
+          return copied;
         }
       }
 

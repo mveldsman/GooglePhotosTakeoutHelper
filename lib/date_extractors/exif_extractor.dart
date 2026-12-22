@@ -22,9 +22,10 @@ Future<DateTime?> exifExtractor(File file) async {
   final tags = await readExifFromBytes(bytes);
   String? datetime;
   // try if any of these exists
-  datetime ??= tags['Image DateTime']?.printable;
-  datetime ??= tags['EXIF DateTimeOriginal']?.printable;
-  datetime ??= tags['EXIF DateTimeDigitized']?.printable;
+  // 'Image DateTime' is last because photo editors overwrite it
+  datetime ??= _exifDate(tags['EXIF DateTimeOriginal']);
+  datetime ??= _exifDate(tags['EXIF DateTimeDigitized']);
+  datetime ??= _exifDate(tags['Image DateTime']);
   if (datetime == null) return null;
   // replace all shitty separators that are sometimes met
   datetime = datetime
@@ -38,4 +39,10 @@ Future<DateTime?> exifExtractor(File file) async {
       .replaceFirst(':', '-');
   // now date is like: "1999-06-23 23:55"
   return DateTime.tryParse(datetime);
+}
+
+/// Cameras without a clock set write empty or "0000:00:00 00:00:00" dates
+String? _exifDate(IfdTag? tag) {
+  final date = tag?.printable.trim();
+  return date == null || date.isEmpty || date.startsWith('0000') ? null : date;
 }

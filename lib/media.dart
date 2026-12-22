@@ -1,7 +1,28 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:gpth/utils.dart';
+
+/// Reads in chunks, so big videos don't have to fit in memory
+Digest _hashFile(File file) {
+  late final Digest digest;
+  final sink = sha256.startChunkedConversion(
+    ChunkedConversionSink.withCallback((digests) => digest = digests.single),
+  );
+  final reader = file.openSync();
+  try {
+    const chunkSize = 1024 * 1024;
+    var chunk = reader.readSync(chunkSize);
+    while (chunk.isNotEmpty) {
+      sink.add(chunk);
+      chunk = reader.readSync(chunkSize);
+    }
+  } finally {
+    reader.closeSync();
+  }
+  sink.close();
+  return digest;
+}
 
 /// Abstract of a *media* - a photo or video
 /// Main thing is the [file] - this should not change
@@ -48,10 +69,7 @@ class Media {
   Digest? _hash;
 
   /// will be used for finding duplicates/albums
-  /// WARNING: Returns same value for files > [maxFileSize]
-  Digest get hash => _hash ??= firstFile.lengthSync() > maxFileSize
-      ? Digest([0])
-      : sha256.convert(firstFile.readAsBytesSync());
+  Digest get hash => _hash ??= _hashFile(firstFile);
 
   Media(
     this.files, {

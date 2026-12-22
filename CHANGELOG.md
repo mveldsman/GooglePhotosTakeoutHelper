@@ -1,3 +1,16 @@
+## Unreleased (this fork)
+
+- find jsons in current Takeouts (`photo.jpg.supplemental-metadata.json` and its shortened versions)
+- find dates of live/motion photo videos from json of their photo
+- recognize German and Spanish year folders, and ones with non-breaking space
+- prefer exif date of taking the photo over date of editing it
+- don't treat different files over 64MB with same size as duplicates
+- when removing duplicates, really keep the one with the shortest name (it's the one that has a json)
+- never delete input folder when cleaning the output
+- moving to a different drive works
+- fix Windows album shortcuts - they now have absolute targets, so they break if you move the output folder
+- don't skip `.dng`, `.cr2`, `.mp` and `.mv` files, skip macOS `._*` files
+
 ## 3.4.3
 
 ### Just a few patches ❤️‍🩹

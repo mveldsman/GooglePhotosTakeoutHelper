@@ -3,7 +3,6 @@ name: Dart tests
 
 on:
   push:
-    branches: [ master ]
   pull_request:
     branches: [ master ]
 
@@ -13,14 +12,31 @@ jobs:
     steps:
       - uses: actions/checkout@v3
       - uses: dart-lang/setup-dart@v1
+        with:
+          # same as in .fvm - locked test package does not run on newest Dart
+          sdk: 3.1.1
       - run: dart pub get
       - run: dart test
+  tests-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: dart-lang/setup-dart@v1
+        with:
+          # same as in .fvm - locked test package does not run on newest Dart
+          sdk: 3.1.1
+      - run: dart pub get
+      # gpth_test.dart expects unix symlinks
+      - run: dart test test/takeout_format_test.dart
   formatting-and-analysis:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
       - uses: dart-lang/setup-dart@v1
+        with:
+          # same as in .fvm - locked test package does not run on newest Dart
+          sdk: 3.1.1
       - run: dart pub get
       - name: Verify formatting
-        run: dart format --output=none --set-exit-if-changed .
+        run: dart format . && git diff --exit-code
       - run: dart analyze --fatal-infos
