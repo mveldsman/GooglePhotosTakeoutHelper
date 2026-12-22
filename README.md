@@ -35,7 +35,7 @@ If you want to run it on Synology, have problems with interactive, or just love 
    
    <img width="75%" alt="Unzip image tutorial" src="https://user-images.githubusercontent.com/40139196/229361367-b9803ab9-2724-4ddf-9af5-4df507e02dfe.png">
    
-### 3. Download the executable for your system from [releases tab](https://github.com/TheLastGimbus/GooglePhotosTakeoutHelper/releases) 🛒 ([also available on AUR 😏](https://aur.archlinux.org/packages/gpth-bin))
+### 3. Download the executable for your system from [releases tab](https://github.com/mveldsman/GooglePhotosTakeoutHelper/releases) 🛒
 
 ### 4. Run `gpth`
    - On Windoza: just double-click the downloaded `.exe` 🎉 - tell windoza defender that it's safe, and follow prompted instructions 🧾

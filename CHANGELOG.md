@@ -1,4 +1,4 @@
-## Unreleased (this fork)
+## 3.5.0
 
 - find jsons in current Takeouts (`photo.jpg.supplemental-metadata.json` and its shortened versions)
 - find dates of live/motion photo videos from json of their photo
