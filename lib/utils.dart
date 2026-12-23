@@ -60,6 +60,26 @@ extension Util on Stream {
   Stream<T> whereType<T>() => where((e) => e is T).cast<T>();
 }
 
+/// Sets modification time and checks if it really applied
+///
+/// Some drives (f.e. rclone mounts) ignore it, with or without an error, and
+/// windoza sometimes throws an error but succeeds anyway:
+/// https://github.com/TheLastGimbus/GooglePhotosTakeoutHelper/issues/229#issuecomment-1685085899
+Future<bool> setModifiedTime(File file, DateTime time) async {
+  try {
+    await file.setLastModified(time);
+  } catch (_) {
+    // the check below tells if it matters
+  }
+  try {
+    final difference = (await file.lastModified()).difference(time);
+    // FAT drives have 2 second precision
+    return difference.abs() <= const Duration(seconds: 2);
+  } on FileSystemException {
+    return false;
+  }
+}
+
 Future<int?> getDiskFree([String? path]) async {
   path ??= Directory.current.path;
   if (Platform.isLinux) {

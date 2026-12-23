@@ -1,3 +1,8 @@
+## Unreleased
+
+- find jsons with long names that Google didn't shorten - without them, dates came from exif or not at all
+- check that modification time was really set, and warn if the drive ignored it
+
 ## 3.5.0
 
 - find jsons in current Takeouts (`photo.jpg.supplemental-metadata.json` and its shortened versions)

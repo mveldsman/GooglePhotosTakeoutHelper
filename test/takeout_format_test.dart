@@ -25,7 +25,14 @@ void main() {
       'new.jpg': 'new.jpg.supplemental-metadata.json',
       'new(3).jpg': 'new.jpg.supplemental-metadata(3).json',
       'new-edited.jpg': 'new.jpg.supplemental-metadata.json',
-      // those are real names from upstream #449
+      // real names - some exports don't cut them...
+      '04eeb04a-f6d4-4081-863c-c56b728db74e.jpg':
+          '04eeb04a-f6d4-4081-863c-c56b728db74e.jpg.supplemental-metadata.json',
+      '04eeb04a-f6d4-4081-863c-c56b728db74e(1).jpg':
+          '04eeb04a-f6d4-4081-863c-c56b728db74e.jpg.supplemental-metadata(1).json',
+      '04eeb04a-f6d4-4081-863c-c56b728db74e-edited.jpg':
+          '04eeb04a-f6d4-4081-863c-c56b728db74e.jpg.supplemental-metadata.json',
+      // ...and some do (upstream #449)
       'Screenshot_20230417-090608_Call settings.jpg':
           'Screenshot_20230417-090608_Call settings.jpg.s.json',
       'Screenshot_20230814-203649_Telegram.jpg':
@@ -35,6 +42,8 @@ void main() {
     };
     const onlyTryhard = {
       'IMG_1.MP4': 'IMG_1.HEIC.supplemental-metadata.json',
+      '04eeb04a-f6d4-4081-863c-c56b728db74e.MP4':
+          '04eeb04a-f6d4-4081-863c-c56b728db74e.HEIC.supplemental-metadata.json',
       'IMG_1(2).MOV': 'IMG_1.HEIC.supplemental-metadata(2).json',
       'PXL_1.MP': 'PXL_1.MP.jpg.supplemental-metadata.json',
     };
@@ -56,6 +65,15 @@ void main() {
       file('$name(1).json', '{"photoTakenTime": {"timestamp": "2"}}');
       expect((await jsonExtractor(media))?.millisecondsSinceEpoch, 2000);
     });
+  });
+
+  test('setModifiedTime() tells if it worked', () async {
+    final photo = file('a.jpg');
+    final time = DateTime(2022, 11, 10, 12, 30);
+    expect(await setModifiedTime(photo, time), true);
+    expect(photo.lastModifiedSync(), time);
+    expect(
+        await setModifiedTime(File(p.join(dir.path, 'no.jpg')), time), false);
   });
 
   test('year folders', () {

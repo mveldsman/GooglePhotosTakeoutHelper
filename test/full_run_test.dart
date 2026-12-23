@@ -4,6 +4,18 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
+/// 1x1 jpg with DateTimeOriginal 2022:12:16 16:06:47
+const imageWithExif =
+    '/9j/4AAQSkZJRgABAQAAAQABAAD/4QC4RXhpZgAATU0AKgAAAAgABQEaAAUAAAABAAAASgEb'
+    'AAUAAAABAAAAUgEoAAMAAAABAAEAAAITAAMAAAABAAEAAIdpAAQAAAABAAAAWgAAAAAAAAAB'
+    'AAAAAQAAAAEAAAABAAWQAAAHAAAABDAyMzKQAwACAAAAFAAAAJyRAQAHAAAABAECAwCgAAAH'
+    'AAAABDAxMDCgAQADAAAAAf//AAAAAAAAMjAyMjoxMjoxNiAxNjowNjo0NwD/2wBDAAMCAgIC'
+    'AgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQ'
+    'Ew8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ'
+    'EBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCAABAAEDAREAAhEBAxEB/8QAFAABAAAAAAAAAAAA'
+    'AAAAAAAAA//EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAI/8QA'
+    'FBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AIcgXf//Z';
+
 /// Runs the whole program on a small fake Takeout
 void main() {
   late Directory dir;
@@ -42,6 +54,11 @@ void main() {
     writeJson('$takeout/Photos from 2020/IMG_1.HEIC.supplemental-metadata.json',
         1500000000);
     write('$takeout/Photos from 2020/IMG_1.MP4', [5]);
+    // has 2022 in exif, but json is more important
+    const uuid = '04eeb04a-f6d4-4081-863c-c56b728db74e.jpg';
+    write('$takeout/Photos from 2020/$uuid', base64.decode(imageWithExif));
+    writeJson('$takeout/Photos from 2020/$uuid.supplemental-metadata.json',
+        1400000000);
     // exif header that is cut in half
     write('$takeout/Photos from 2020/broken.jpg', [
       ...[0xFF, 0xD8, 0xFF, 0xE1, 0x00, 0x20],
@@ -59,6 +76,7 @@ void main() {
 
     expect(modified('out/ALL_PHOTOS/a.jpg'), 1600000000);
     expect(modified('out/Trip/a.jpg'), 1600000000);
+    expect(modified('out/ALL_PHOTOS/$uuid'), 1400000000);
     expect(modified('out/ALL_PHOTOS/IMG_1.HEIC'), 1500000000);
     expect(modified('out/ALL_PHOTOS/IMG_1.MP4'), 1500000000);
     expect(

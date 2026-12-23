@@ -157,8 +157,7 @@ void main(List<String> arguments) async {
       for (final extractor in dateExtractors) {
         date = await extractor(file);
         if (date != null) {
-          await file.setLastModified(date);
-          set++;
+          await setModifiedTime(file, date) ? set++ : notSet++;
           break;
         }
       }

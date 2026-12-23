@@ -60,7 +60,7 @@ Future<File?> _jsonForFile(File file, {required bool tryhard}) async {
 
 const _jsonSuffix = '.supplemental-metadata';
 
-// Google keeps whole json name within 51 characters
+// Many exports keep whole json name within 51 characters - but not all of them
 const _maxNameLength = 51 - '.json'.length;
 
 /// All names that Google could give to a json of [filename]:
@@ -69,7 +69,8 @@ const _maxNameLength = 51 - '.json'.length;
 /// image.jpg    -> image.jpg.supplemental-metadata.json (since late 2024)
 /// image(1).jpg -> image.jpg.supplemental-metadata(1).json
 /// ```
-/// Suffix is cut when the name gets too long, f.e. "long-name.jpg.supplem.json"
+/// When the name gets too long, some exports cut the suffix, f.e.
+/// "long-name.jpg.supplem.json", and some leave it whole - so try both
 Iterable<String> _jsonNames(String filename) sync* {
   final match = RegExp(r'^(.*)(\(\d+\))(\.[^.]*)$').firstMatch(filename);
   if (match != null) {
@@ -77,10 +78,12 @@ Iterable<String> _jsonNames(String filename) sync* {
     // json of a different photo
     final bracket = match[2]!;
     final full = '${match[1]}${match[3]}$_jsonSuffix';
+    yield '$full$bracket.json';
     yield '${_cut(full, _maxNameLength - bracket.length)}$bracket.json';
     yield '${_cut(full, _maxNameLength)}$bracket.json';
   }
   yield '$filename.json';
+  yield '$filename$_jsonSuffix.json';
   yield '${_cut('$filename$_jsonSuffix', _maxNameLength)}.json';
 }
 

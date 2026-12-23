@@ -92,6 +92,9 @@ Stream<int> moveFiles(
   /// used only in 'json' behavior
   /// key = name of main outputted file | value = list of albums it belongs to
   final infoJson = <String, List<String>>{};
+
+  /// files that didn't get correct modification time
+  final wrongTime = <File>[];
   var i = 0;
   for (final m in allMediaFinal) {
     // main file shortcuts will link to
@@ -179,18 +182,7 @@ Stream<int> moveFiles(
             '(not supported on Windows) - will be set to 1970-01-01');
         time = DateTime(1970);
       }
-      try {
-        await result.setLastModified(time);
-      } on OSError catch (e) {
-        // Sometimes windoza throws error but successes anyway 🙃:
-        // https://github.com/TheLastGimbus/GooglePhotosTakeoutHelper/issues/229#issuecomment-1685085899
-        // That's why this is here
-        if (e.errorCode != 0) {
-          print("WARNING: Can't set modification time on $result: $e");
-        }
-      } catch (e) {
-        print("WARNING: Can't set modification time on $result: $e");
-      }
+      if (!await setModifiedTime(result, time)) wrongTime.add(result);
 
       // one copy/move/whatever - one yield
       yield ++i;
@@ -201,6 +193,11 @@ Stream<int> moveFiles(
       }
     }
     // done with this media - next!
+  }
+  if (wrongTime.isNotEmpty) {
+    print("\nWARNING: Couldn't set modification time on ${wrongTime.length} "
+        'files, f.e. ${wrongTime.first.path}\n'
+        'Some cloud/network drives ignore it - try output on a local disk');
   }
   if (albumBehavior == 'json') {
     await File(p.join(output.path, 'albums-info.json'))
