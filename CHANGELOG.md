@@ -1,4 +1,4 @@
-## Unreleased
+## 3.5.1
 
 - find jsons with long names that Google didn't shorten - without them, dates came from exif or not at all
 - check that modification time was really set, and warn if the drive ignored it
